@@ -4,7 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useShop } from '@/context/ShopContext';
-import { CustomerOrder } from '@/types';
+import { useAdmin } from '@/context/AdminContext';
+import { downloadOrderReceiptPdf } from '@/utils/generateReceiptPdf';
 import {
   ChevronRight,
   User,
@@ -21,11 +22,13 @@ import {
   Clock,
   RotateCcw,
   CheckCircle2,
+  Download,
 } from 'lucide-react';
 
 export default function AccountPage() {
   const { user, login, logout, openAuthModal, wishlist, openWishlist, formatPrice, showToast } =
     useShop();
+  const { orders } = useAdmin();
 
   const [activeTab, setActiveTab] = useState<'orders' | 'addresses' | 'wishlist' | 'settings'>(
     'orders'
@@ -64,43 +67,6 @@ export default function AccountPage() {
     pincode: '',
     phone: '',
   });
-
-  // Authentic Jaipur atelier mock orders
-  const orders: CustomerOrder[] = [
-    {
-      id: 'ABH-10492',
-      date: '23 November 2026',
-      itemsCount: 1,
-      totalAmount: 1499,
-      status: 'In Transit',
-      productName: 'Women Ivory & Azure Cutwork Lace Tiered Dress',
-      productImage: '/brand_assets/catalog_02.jpg',
-      size: 'M',
-      awb: 'DEL-JPR-9281749',
-    },
-    {
-      id: 'ABH-10381',
-      date: '14 November 2026',
-      itemsCount: 1,
-      totalAmount: 899,
-      status: 'Delivered',
-      productName: 'Rani Pink Embroidered Boho Tunic Dress',
-      productImage: '/brand_assets/catalog_01.jpg',
-      size: 'L',
-      awb: 'BLU-JPR-4198270',
-    },
-    {
-      id: 'ABH-10255',
-      date: '28 October 2026',
-      itemsCount: 1,
-      totalAmount: 1399,
-      status: 'Delivered',
-      productName: 'Indigo Dabu Print Pleated Shirt Dress',
-      productImage: '/brand_assets/catalog_07.jpg',
-      size: 'M',
-      awb: 'DEL-JPR-7182934',
-    },
-  ];
 
   const handleDemoSignIn = () => {
     login('priya.sharma@gmail.com', 'Priya Sharma');
@@ -434,9 +400,20 @@ export default function AccountPage() {
                               : 'Delivered • 7-Day Doorstep Exchange Window Open'}
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await downloadOrderReceiptPdf(ord);
+                                showToast(`Downloaded receipt PDF for ${ord.id}`, 'success');
+                              }}
+                              className="px-3.5 py-2 border border-[#8B1E24] text-[#8B1E24] hover:bg-[#8B1E24] hover:text-white text-[11px] uppercase tracking-wider font-medium transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Receipt PDF</span>
+                            </button>
                             <Link
-                              href="/track-order"
+                              href={`/track-order?id=${ord.id}`}
                               className="px-4 py-2 bg-[#1A1A1A] hover:bg-[#7A1C24] text-white text-[11px] uppercase tracking-wider font-medium transition-colors"
                             >
                               Track Consignment

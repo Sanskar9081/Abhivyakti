@@ -11,7 +11,7 @@ interface ToastItem {
 }
 
 interface ShopContextType {
-  // Cart
+  // Cart & Checkout
   cart: CartItem[];
   addToCart: (product: Product, size: ProductSize, color?: string, quantity?: number) => void;
   removeFromCart: (itemId: string) => void;
@@ -20,6 +20,9 @@ interface ShopContextType {
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
+  isCheckoutOpen: boolean;
+  openCheckout: () => void;
+  closeCheckout: () => void;
   cartCount: number;
   cartSubtotal: number;
   freeShippingThreshold: number;
@@ -98,9 +101,10 @@ const CURRENCY_RATES: Record<Currency, { rate: number; symbol: string }> = {
 };
 
 export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Cart state
+  // Cart & Checkout state
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [couponDiscount, setCouponDiscount] = useState(0);
 
@@ -405,6 +409,9 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isCartOpen,
         openCart: () => setIsCartOpen(true),
         closeCart: () => setIsCartOpen(false),
+        isCheckoutOpen,
+        openCheckout: () => setIsCheckoutOpen(true),
+        closeCheckout: () => setIsCheckoutOpen(false),
         cartCount,
         cartSubtotal,
         freeShippingThreshold,

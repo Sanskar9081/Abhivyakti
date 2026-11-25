@@ -56,6 +56,18 @@ export interface CustomerUser {
   memberSince: string;
 }
 
+export interface OrderLineItem {
+  productId: string;
+  name: string;
+  sku: string;
+  size: ProductSize;
+  color: string;
+  quantity: number;
+  price: number;
+  originalPrice?: number;
+  image: string;
+}
+
 export interface CustomerOrder {
   id: string;
   date: string;
@@ -67,10 +79,21 @@ export interface CustomerOrder {
   size: ProductSize;
   awb: string;
   customerName?: string;
+  customerEmail?: string;
   customerPhone?: string;
   shippingAddress?: string;
   cityStatePin?: string;
-  paymentMethod?: 'Prepaid UPI' | 'Cash on Delivery (COD)' | 'Net Banking';
+  paymentMethod?:
+    | 'Prepaid UPI'
+    | 'Credit / Debit Card'
+    | 'Net Banking'
+    | 'Cash on Delivery (COD)';
+  paymentStatus?: 'Paid' | 'Payable on Delivery (COD)';
+  subtotal?: number;
+  discountAmount?: number;
+  couponCode?: string;
+  shippingFee?: number;
+  items?: OrderLineItem[];
   sku?: string;
 }
 

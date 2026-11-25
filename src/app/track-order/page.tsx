@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useAdmin } from '@/context/AdminContext';
+import { useShop } from '@/context/ShopContext';
+import { downloadOrderReceiptPdf } from '@/utils/generateReceiptPdf';
 import {
   ChevronRight,
   Search,
@@ -13,13 +16,27 @@ import {
   MessageCircle,
   AlertCircle,
   RotateCcw,
+  Download,
 } from 'lucide-react';
 
 export default function TrackOrderPage() {
+  const { orders } = useAdmin();
+  const { showToast } = useShop();
+
   const [orderId, setOrderId] = useState('');
   const [phoneOrEmail, setPhoneOrEmail] = useState('');
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    try {
+      const idParam = new URLSearchParams(window.location.search).get('id');
+      if (idParam) {
+        setOrderId(idParam);
+        setSearched(true);
+      }
+    } catch {}
+  }, []);
 
   const handleTrack = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,41 +59,51 @@ export default function TrackOrderPage() {
     ? orderId.toUpperCase()
     : 'ABH-' + orderId.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
+  const matchedOrder = orders.find(
+    (o) =>
+      o.id.toUpperCase() === formattedId ||
+      o.id.toUpperCase() === orderId.trim().toUpperCase() ||
+      (o.awb && o.awb.toUpperCase() === orderId.trim().toUpperCase())
+  );
+
+  const isConfirmedOnly = matchedOrder?.status === 'Confirmed' || matchedOrder?.status === 'Sitapura Loom Dispatch';
+  const isDelivered = matchedOrder?.status === 'Delivered';
+
   const timelineSteps = [
     {
       title: 'Order Confirmed & Queued',
       location: 'Sitapura Manufacturing Atelier, Jaipur',
-      timestamp: 'Yesterday, 10:45 AM',
+      timestamp: matchedOrder?.date || 'Yesterday, 10:45 AM',
       status: 'completed',
       desc: 'Order received and verified for loom weave inspection.',
     },
     {
       title: 'Artisan Quality Check & Steaming',
       location: 'Atelier Packaging Hub, Sitapura, Jaipur',
-      timestamp: 'Yesterday, 04:15 PM',
-      status: 'completed',
+      timestamp: isConfirmedOnly ? 'In Progress Today' : 'Completed',
+      status: isConfirmedOnly ? 'active' : 'completed',
       desc: 'Garment passed 24-point stitch, dye, and tag inspection.',
     },
     {
       title: 'Dispatched with Express Carrier',
       location: 'Delhivery Jaipur Air Cargo Gateway',
-      timestamp: 'Today, 06:30 AM',
-      status: 'completed',
+      timestamp: isConfirmedOnly ? 'Scheduled Pickup' : 'Dispatched',
+      status: isConfirmedOnly ? 'pending' : 'completed',
       desc: 'Parcel sealed in moisture-proof liner and dispatched via express air freight.',
     },
     {
       title: 'In Transit to Destination Hub',
-      location: 'Regional Sorting Facility',
-      timestamp: 'Today, 11:20 AM',
-      status: 'active',
+      location: matchedOrder?.cityStatePin || 'Regional Sorting Facility',
+      timestamp: isDelivered ? 'Completed' : isConfirmedOnly ? 'Upcoming' : 'In Transit',
+      status: isDelivered ? 'completed' : isConfirmedOnly ? 'pending' : 'active',
       desc: 'Bagged for last-mile delivery to your local postal pincode.',
     },
     {
-      title: 'Out for Doorstep Delivery',
-      location: 'Your Local Distribution Center',
-      timestamp: 'Expected Tomorrow',
-      status: 'pending',
-      desc: 'Delivery executive will arrive with parcel and COD scanner.',
+      title: 'Delivered to Consignee',
+      location: matchedOrder?.shippingAddress || 'Your Delivery Address',
+      timestamp: isDelivered ? 'Delivered' : 'Expected in 2–4 Days',
+      status: isDelivered ? 'completed' : 'pending',
+      desc: 'Delivery executive arrives with sealed parcel.',
     },
   ];
 
@@ -184,33 +211,59 @@ export default function TrackOrderPage() {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-[10px] uppercase tracking-[0.2em] text-[#7A1C24] font-semibold">
-                    SHIPMENT IN TRANSIT
+                    {matchedOrder ? matchedOrder.status.toUpperCase() : 'SHIPMENT IN TRANSIT'}
                   </span>
                   <span className="text-neutral-300">•</span>
-                  <span className="text-xs font-mono text-neutral-500">Air Express</span>
+                  <span className="text-xs font-mono text-neutral-500">
+                    {matchedOrder?.paymentMethod || 'Air Express'}
+                  </span>
                 </div>
                 <h2 className="font-serif text-2xl text-neutral-900 font-normal">
-                  Order Reference: <span className="font-mono font-semibold">{formattedId}</span>
+                  Order Reference: <span className="font-mono font-semibold">{matchedOrder?.id || formattedId}</span>
                 </h2>
                 <p className="text-xs text-neutral-600 font-light mt-1">
-                  Carrier: <strong>Delhivery Express</strong> • AWB: <strong className="font-mono">DEL-JPR-9281749</strong>
+                  Carrier: <strong>Delhivery Express</strong> • AWB:{' '}
+                  <strong className="font-mono">{matchedOrder?.awb || 'DEL-JPR-9281749'}</strong>
+                  {matchedOrder?.customerName && (
+                    <>
+                      {' '}
+                      • To: <strong>{matchedOrder.customerName}</strong> ({matchedOrder.cityStatePin})
+                    </>
+                  )}
                 </p>
               </div>
 
-              <div className="sm:text-right shrink-0">
-                <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-light">
-                  Estimated Delivery
-                </span>
-                <span className="font-serif text-lg text-emerald-800 font-medium block">
-                  Tomorrow by 7:00 PM
-                </span>
-                <button
-                  onClick={handleReset}
-                  className="text-xs text-[#7A1C24] hover:underline inline-flex items-center gap-1 mt-2 font-medium"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Check Another Order</span>
-                </button>
+              <div className="sm:text-right shrink-0 flex flex-col sm:items-end gap-2">
+                <div>
+                  <span className="text-[10px] uppercase tracking-wider text-neutral-400 block font-light">
+                    Estimated Delivery
+                  </span>
+                  <span className="font-serif text-lg text-emerald-800 font-medium block">
+                    {isDelivered ? 'Delivered' : '2–4 Business Days'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3">
+                  {matchedOrder && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await downloadOrderReceiptPdf(matchedOrder);
+                        showToast(`Receipt downloaded for ${matchedOrder.id}`, 'success');
+                      }}
+                      className="text-xs px-3 py-1.5 bg-[#8B1E24] hover:bg-[#70161C] text-white uppercase tracking-wider font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download PDF</span>
+                    </button>
+                  )}
+                  <button
+                    onClick={handleReset}
+                    className="text-xs text-[#7A1C24] hover:underline inline-flex items-center gap-1 font-medium cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Check Another Order</span>
+                  </button>
+                </div>
               </div>
             </div>
 

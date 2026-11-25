@@ -53,3 +53,15 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@media print {
+  body:has(#checkout-receipt-printable) header,
+  body:has(#checkout-receipt-printable) main,
+  body:has(#checkout-receipt-printable) footer {
+    display: none !important;
+  }
+  body:has(#checkout-receipt-printable) #checkout-receipt-printable {
+    border: none !important;
+    padding: 0 !important;
+  }
+}

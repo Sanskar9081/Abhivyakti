@@ -46,6 +46,7 @@ interface AdminContextType {
 
   // Orders & Fulfillment
   orders: CustomerOrder[];
+  addOrder: (order: CustomerOrder) => void;
   updateOrderStatus: (
     orderId: string,
     status: CustomerOrder['status'],
@@ -680,6 +681,16 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Orders Fulfillment
+  const addOrder = (order: CustomerOrder) => {
+    setOrders((prev) => {
+      const updated = [order, ...prev];
+      try {
+        localStorage.setItem('abhivyakti_admin_orders', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+  };
+
   const updateOrderStatus = (
     orderId: string,
     status: CustomerOrder['status'],
@@ -830,6 +841,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         deleteProduct,
 
         orders,
+        addOrder,
         updateOrderStatus,
 
         b2bInquiries,

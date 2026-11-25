@@ -11,7 +11,6 @@ import {
   Minus,
   ShoppingBag,
   ArrowRight,
-  Check,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -20,9 +19,9 @@ export const CartDrawer: React.FC = () => {
     cart,
     isCartOpen,
     closeCart,
+    openCheckout,
     removeFromCart,
     updateQuantity,
-    clearCart,
     cartCount,
     cartSubtotal,
     amountToFreeShipping,
@@ -32,16 +31,14 @@ export const CartDrawer: React.FC = () => {
     applyCoupon,
     removeCoupon,
     formatPrice,
-    showToast,
   } = useShop();
 
   const [couponInput, setCouponInput] = useState('');
-  const [isCheckingOut, setIsCheckingOut] = useState(false);
-  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
 
   if (!isCartOpen) return null;
 
-  const finalTotal = Math.max(0, cartSubtotal - couponDiscount);
+  const shippingFee = amountToFreeShipping === 0 ? 0 : 99;
+  const finalTotal = Math.max(0, cartSubtotal - couponDiscount + shippingFee);
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,17 +50,8 @@ export const CartDrawer: React.FC = () => {
   };
 
   const handleCheckout = () => {
-    setIsCheckingOut(true);
-    setTimeout(() => {
-      setIsCheckingOut(false);
-      setCheckoutSuccess(true);
-      showToast('Order confirmed! Dispatched from Sitapura, Jaipur.', 'success');
-      setTimeout(() => {
-        clearCart();
-        setCheckoutSuccess(false);
-        closeCart();
-      }, 3000);
-    }, 1000);
+    closeCart();
+    openCheckout();
   };
 
   return (
@@ -129,22 +117,7 @@ export const CartDrawer: React.FC = () => {
 
           {/* CART BODY */}
           <div className="flex-1 overflow-y-auto p-5 divide-y divide-neutral-100">
-            {checkoutSuccess ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
-                <div className="w-12 h-12 bg-[#F9F7F4] border border-neutral-300 flex items-center justify-center text-[#8B1E24]">
-                  <Check className="w-6 h-6 stroke-[2]" />
-                </div>
-                <h4 className="font-serif text-xl uppercase tracking-wider text-[#1A1A1A]">
-                  Order Placed
-                </h4>
-                <p className="text-xs text-neutral-600 max-w-xs font-light leading-relaxed">
-                  Thank you for shopping with Abhivyakti India. Your parcel will be dispatched directly from our Sitapura, Jaipur facility.
-                </p>
-                <div className="text-xs font-mono text-neutral-700 bg-neutral-100 px-3 py-1 mt-2">
-                  Reference: ABH-JP-8924
-                </div>
-              </div>
-            ) : cart.length > 0 ? (
+            {cart.length > 0 ? (
               cart.map((item) => (
                 <div key={item.id} className="py-4 first:pt-0 flex gap-3.5 items-start">
                   <Link
@@ -233,7 +206,7 @@ export const CartDrawer: React.FC = () => {
           </div>
 
           {/* FOOTER */}
-          {cart.length > 0 && !checkoutSuccess && (
+          {cart.length > 0 && (
             <div className="p-5 border-t border-neutral-200 bg-[#F9F7F4] space-y-3">
               {couponCode ? (
                 <div className="flex items-center justify-between bg-white border border-neutral-300 px-3 py-2 text-xs">
@@ -283,17 +256,10 @@ export const CartDrawer: React.FC = () => {
 
               <button
                 onClick={handleCheckout}
-                disabled={isCheckingOut}
-                className="w-full py-3.5 bg-[#8B1E24] hover:bg-[#70161C] text-white text-xs uppercase tracking-[0.18em] font-medium rounded-none transition-colors flex items-center justify-center gap-2"
+                className="w-full py-3.5 bg-[#8B1E24] hover:bg-[#70161C] text-white text-xs uppercase tracking-[0.18em] font-medium rounded-none transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
-                {isCheckingOut ? (
-                  <span>Processing...</span>
-                ) : (
-                  <>
-                    <span>PROCEED TO CHECKOUT</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </>
-                )}
+                <span>PROCEED TO CHECKOUT</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           )}

@@ -7,6 +7,7 @@ import { AdminProvider } from '@/context/AdminContext';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CartDrawer } from '@/components/CartDrawer';
+import { CheckoutModal } from '@/components/CheckoutModal';
 import { WishlistDrawer } from '@/components/WishlistDrawer';
 import { SearchModal } from '@/components/SearchModal';
 import { SizeChartModal } from '@/components/SizeChartModal';
@@ -54,6 +55,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
       {/* Global Interactive Drawers & Modals */}
       <CartDrawer />
+      <CheckoutModal />
       <WishlistDrawer />
       <SearchModal />
       <SizeChartModal />
