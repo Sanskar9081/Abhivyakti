@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useShop } from '@/context/ShopContext';
@@ -23,6 +23,12 @@ export const QuickViewModal: React.FC = () => {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(null);
   const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    setSelectedImageIndex(0);
+    setSelectedSize(activeProduct?.inStockSizes[0] || null);
+    setQuantity(1);
+  }, [activeProduct?.id, activeProduct?.inStockSizes]);
 
   if (!activeProduct) return null;
 

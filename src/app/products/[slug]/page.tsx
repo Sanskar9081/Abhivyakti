@@ -22,6 +22,8 @@ import {
   ChevronUp,
   MapPin,
   Check,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 
 export default function ProductDetailPage({
@@ -49,6 +51,8 @@ export default function ProductDetailPage({
   } = useShop();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isZoomActive, setIsZoomActive] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [selectedSize, setSelectedSize] = useState<ProductSize>(
     product.inStockSizes[0] || product.sizes[0]
   );
@@ -166,19 +170,37 @@ export default function ProductDetailPage({
               </div>
             )}
 
-            {/* Main Stage Image */}
-            <div className="relative flex-1 aspect-[3/4] bg-[#F5F5F5] border border-neutral-100 overflow-hidden select-none">
+            {/* Main Stage Image with Interactive Fabric Texture & Print Zoom */}
+            <div
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100));
+                const y = Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100));
+                setZoomOrigin({ x, y });
+              }}
+              onMouseEnter={() => setIsZoomActive(true)}
+              onMouseLeave={() => {
+                setIsZoomActive(false);
+                setZoomOrigin({ x: 50, y: 50 });
+              }}
+              className="relative flex-1 aspect-[3/4] bg-[#F5F5F5] border border-neutral-100 overflow-hidden select-none cursor-zoom-in group"
+            >
               <Image
                 src={product.images[activeImageIndex] || product.images[0]}
                 alt={product.name}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 55vw"
-                className="object-cover object-top"
+                style={{
+                  transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                }}
+                className={`object-cover object-top transition-transform duration-300 ease-out ${
+                  isZoomActive ? 'scale-[1.85]' : 'scale-100'
+                }`}
               />
 
               {/* Discount Tag */}
-              <div className="absolute top-4 left-4 z-10">
+              <div className="absolute top-4 left-4 z-10 pointer-events-none">
                 <span className="bg-[#8B1E24] text-white text-xs uppercase tracking-wider px-2.5 py-1 font-sans font-medium">
                   SAVE {product.discountPercent}%
                 </span>
@@ -186,8 +208,11 @@ export default function ProductDetailPage({
 
               {/* Wishlist Button */}
               <button
-                onClick={() => toggleWishlist(product.id)}
-                className="absolute top-4 right-4 p-2 bg-white/90 hover:bg-white text-neutral-700 hover:text-[#8B1E24] transition-colors z-10"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleWishlist(product.id);
+                }}
+                className="absolute top-4 right-4 p-2 bg-white/90 hover:bg-white text-neutral-700 hover:text-[#8B1E24] transition-colors z-10 cursor-pointer"
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
               >
                 <Heart
@@ -195,6 +220,27 @@ export default function ProductDetailPage({
                     wishlisted ? 'fill-[#8B1E24] text-[#8B1E24]' : 'text-neutral-700'
                   }`}
                 />
+              </button>
+
+              {/* Bottom-Left Fabric Zoom Toggle / Hint Pill */}
+              <button
+                type="button"
+                onClick={() => setIsZoomActive((prev) => !prev)}
+                className="absolute bottom-3.5 left-3.5 z-10 bg-white/90 backdrop-blur-xs border border-neutral-200 px-2.5 py-1.5 text-[10px] uppercase tracking-wider text-neutral-800 font-medium flex items-center gap-1.5 cursor-pointer hover:border-[#8B1E24] transition-colors"
+                aria-label="Inspect fabric texture"
+              >
+                {isZoomActive ? (
+                  <>
+                    <ZoomOut className="w-3.5 h-3.5 text-[#8B1E24]" />
+                    <span>Exit Fabric Zoom</span>
+                  </>
+                ) : (
+                  <>
+                    <ZoomIn className="w-3.5 h-3.5 text-[#8B1E24]" />
+                    <span className="hidden sm:inline">Hover to Inspect Weave</span>
+                    <span className="sm:hidden">Tap to Zoom Fabric</span>
+                  </>
+                )}
               </button>
             </div>
           </div>

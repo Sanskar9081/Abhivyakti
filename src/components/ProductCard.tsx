@@ -5,16 +5,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Product, ProductSize } from '@/types';
 import { useShop } from '@/context/ShopContext';
-import { Heart, Eye, Check } from 'lucide-react';
+import { Heart, Eye, Check, Plus, X } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const { isWishlisted, toggleWishlist, formatPrice, addToCart, openProductModal, showToast } =
+  const { isWishlisted, toggleWishlist, formatPrice, addToCart, openProductModal } =
     useShop();
   const [isHovered, setIsHovered] = useState(false);
+  const [showMobileSizes, setShowMobileSizes] = useState(false);
   const [addedSize, setAddedSize] = useState<ProductSize | null>(null);
 
   const wishlisted = isWishlisted(product.id);
@@ -24,8 +26,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     e.stopPropagation();
     addToCart(product, size);
     setAddedSize(size);
-    showToast(`Added ${product.name} (${size}) to your bag`, 'success');
-    setTimeout(() => setAddedSize(null), 1800);
+    setTimeout(() => {
+      setAddedSize(null);
+      setShowMobileSizes(false);
+    }, 1400);
   };
 
   const handleQuickView = (e: React.MouseEvent) => {
@@ -88,28 +92,76 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           </button>
 
           {/* Wishlist Button */}
-          <button
+          <motion.button
+            whileTap={{ scale: 0.85 }}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               toggleWishlist(product.id);
             }}
-            className="p-1.5 bg-white/85 hover:bg-white text-neutral-600 hover:text-[#8B1E24] transition-colors rounded-none shadow-xs"
+            className="p-1.5 bg-white/85 hover:bg-white text-neutral-600 hover:text-[#8B1E24] transition-colors rounded-none shadow-xs cursor-pointer"
             aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
           >
-            <Heart
-              className={`w-3.5 h-3.5 stroke-[1.5] ${
-                wishlisted ? 'fill-[#8B1E24] text-[#8B1E24]' : 'text-neutral-700'
-              }`}
-            />
-          </button>
+            <motion.span
+              key={wishlisted ? 'wish-yes' : 'wish-no'}
+              initial={{ scale: 0.7 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 18 }}
+              className="block"
+            >
+              <Heart
+                className={`w-3.5 h-3.5 stroke-[1.5] ${
+                  wishlisted ? 'fill-[#8B1E24] text-[#8B1E24]' : 'text-neutral-700'
+                }`}
+              />
+            </motion.span>
+          </motion.button>
         </div>
 
-        {/* SLIDE-UP QUICK ADD SIZE PILLS (High-Converting D2C Standard) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out bg-white/95 backdrop-blur-xs border-t border-neutral-200 px-2 py-2 flex flex-col items-center">
-          <span className="text-[9px] uppercase tracking-[0.2em] text-neutral-500 font-medium mb-1.5">
-            Quick Add Size
-          </span>
+        {/* MOBILE QUICK-ADD TRIGGER CHIP */}
+        {!showMobileSizes && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowMobileSizes(true);
+            }}
+            className="md:hidden absolute bottom-2 right-2 z-10 bg-white/95 backdrop-blur-xs border border-neutral-300 px-2 py-1 text-[10px] uppercase tracking-wider font-medium text-[#1A1A1A] flex items-center gap-1 shadow-xs"
+            aria-label="Quick add size"
+          >
+            <Plus className="w-3 h-3 text-[#8B1E24]" />
+            <span>Size</span>
+          </button>
+        )}
+
+        {/* SLIDE-UP QUICK ADD SIZE PILLS (Desktop Hover + Mobile Tap) */}
+        <div
+          className={`absolute inset-x-0 bottom-0 z-20 transition-transform duration-300 ease-out bg-white/95 backdrop-blur-xs border-t border-neutral-200 px-2 py-2 flex flex-col items-center ${
+            showMobileSizes
+              ? 'translate-y-0'
+              : 'translate-y-full md:group-hover:translate-y-0'
+          }`}
+        >
+          <div className="w-full flex items-center justify-between mb-1.5 px-0.5">
+            <span className="text-[9px] uppercase tracking-[0.2em] text-neutral-500 font-medium mx-auto">
+              Quick Add Size
+            </span>
+            {showMobileSizes && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowMobileSizes(false);
+                }}
+                className="md:hidden text-neutral-500 hover:text-black p-0.5"
+                aria-label="Close quick sizes"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
+          </div>
           <div className="flex items-center justify-center gap-1 w-full flex-wrap">
             {product.sizes.map((size) => {
               const isAvailable = product.inStockSizes.includes(size);

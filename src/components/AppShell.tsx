@@ -14,6 +14,7 @@ import { SizeChartModal } from '@/components/SizeChartModal';
 import { QuickViewModal } from '@/components/QuickViewModal';
 import { AuthModal } from '@/components/AuthModal';
 import { ToastContainer } from '@/components/Toast';
+import { NavigationProgressBar } from '@/components/NavigationProgressBar';
 import { ArrowUp } from 'lucide-react';
 
 function ShellInner({ children }: { children: React.ReactNode }) {
@@ -44,6 +45,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-white text-[#1A1A1A] flex flex-col font-sans selection:bg-[#8B1E24] selection:text-white">
+      <NavigationProgressBar />
       {/* 1. Navbar & Top Announcement Bar */}
       <Navbar />
 

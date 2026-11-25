@@ -494,14 +494,18 @@ export const Navbar: React.FC = () => {
             >
               <Heart className="w-[19px] h-[19px] stroke-[1.5]" />
               {wishlist.length > 0 && (
-                <span
+                <motion.span
+                  key={wishlist.length}
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 20 }}
                   className={`absolute -top-1 -right-1 text-[9px] font-mono w-3.5 h-3.5 flex items-center justify-center rounded-none ${isSolid
                     ? 'bg-[#8B1E24] text-white'
                     : 'bg-white text-[#8B1E24] font-bold shadow-xs'
                     }`}
                 >
                   {wishlist.length}
-                </span>
+                </motion.span>
               )}
             </button>
 
@@ -516,14 +520,18 @@ export const Navbar: React.FC = () => {
             >
               <ShoppingBag className="w-[19px] h-[19px] stroke-[1.5]" />
               {cartCount > 0 && (
-                <span
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 450, damping: 20 }}
                   className={`absolute -top-1 -right-1 text-[9px] font-mono w-3.5 h-3.5 flex items-center justify-center rounded-none ${isSolid
                     ? 'bg-[#8B1E24] text-white'
                     : 'bg-white text-[#8B1E24] font-bold shadow-xs'
                     }`}
                 >
                   {cartCount}
-                </span>
+                </motion.span>
               )}
             </button>
           </div>
